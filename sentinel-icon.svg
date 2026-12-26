@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#000000"/>
+  <path d="M256 44 L432 108 V248 C432 356 356 436 256 472 C156 436 80 356 80 248 V108 Z"
+        fill="#0d0d0d" stroke="#e50914" stroke-width="24"/>
+  <text x="256" y="315" text-anchor="middle" fill="#ffffff"
+        font-family="Segoe UI, Arial, Helvetica, sans-serif"
+        font-size="220" font-weight="700">S</text>
+</svg>

@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sentinel Offline">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="sentinel-icon.svg">
+  <link rel="apple-touch-icon" href="sentinel-icon.svg">
+  <title>SENTINEL OFFLINE — FINAL</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --panel: #0d0d0d;
+      --text: #ffffff;
+      --muted: #b3b3b3;
+      --red: #e50914;
+      --red-dark: #990000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px 16px;
+      border-bottom: 2px solid var(--red);
+      background: var(--panel);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border: 1px solid var(--red);
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      white-space: nowrap;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select, input, textarea {
+      background: #000000;
+      color: #ffffff;
+      border: 1px solid var(--red);
+      border-radius: 0;
+      padding: 10px 12px;
+      font-size: 16px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    select {
+      background-image: linear-gradient(45deg, transparent 50%, #ffffff 50%),
+                        linear-gradient(135deg, #ffffff 50%, transparent 50%);
+      background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 32px;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: 2px solid #ffffff;
+      outline-offset: -1px;
+    }
+
+    button {
+      background: #000000;
+      color: #ffffff;
+      border: 1px solid var(--red);
+      border-radius: 0;
+      padding: 10px 14px;
+      min-height: 44px;
+      cursor: pointer;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.82rem;
+      letter-spacing: 0.5px;
+      touch-action: manipulation;
+      transition: background 0.15s;
+    }
+
+    button:hover, button:active {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--red);
+      border-color: #ffffff;
+    }
+
+    .btn-danger:hover, .btn-danger:active {
+      background: var(--red-dark);
+    }
+
+    nav {
+      display: flex;
+      border-bottom: 1px solid var(--red);
+      background: #050505;
+      width: 100%;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      border-right: 1px solid var(--red);
+      padding: 12px 8px;
+      min-height: 48px;
+      background: #000000;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .tab-btn:last-child {
+      border-right: none;
+    }
+
+    .tab-btn.active {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    main {
+      flex: 1;
+      padding: 16px;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .grid-log {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    input[type="text"], select.full-w {
+      width: 100%;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 200px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .log-list {
+      margin-top: 16px;
+      border: 1px solid var(--red);
+      min-height: 180px;
+      max-height: 360px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px;
+      background: var(--panel);
+    }
+
+    .log-item {
+      padding: 8px 6px;
+      border-bottom: 1px solid #333333;
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      flex-wrap: wrap;
+      word-break: break-word;
+    }
+
+    .log-time {
+      color: var(--red);
+      font-weight: bold;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: nowrap;
+      font-size: 0.88rem;
+    }
+
+    .log-tag {
+      border: 1px solid var(--red);
+      padding: 1px 6px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .lang-bar {
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .phrase-card {
+      border: 1px solid var(--red);
+      padding: 14px;
+      margin-bottom: 10px;
+      background: var(--panel);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .phrase-text {
+      flex: 1 1 260px;
+    }
+
+    .phrase-main {
+      font-size: 1.08rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .phrase-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .phrase-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    #status-bar {
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom)) 16px;
+      border-top: 1px solid var(--red);
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--panel);
+    }
+
+    .signature {
+      color: #ffffff;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-3, .grid-log {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .top-controls {
+        justify-content: space-between;
+      }
+
+      .top-controls select,
+      .top-controls button {
+        flex: 1;
+      }
+
+      .tab-btn {
+        font-size: 0.76rem;
+        padding: 10px 4px;
+      }
+
+      .actions button {
+        flex: 1 1 calc(50% - 8px);
+      }
+
+      .phrase-actions {
+        width: 100%;
+      }
+
+      .phrase-actions button {
+        flex: 1;
+        padding: 10px 8px;
+        font-size: 0.76rem;
+      }
+    }
+
+    #print-sheet {
+      display: none;
+    }
+
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        min-height: auto;
+      }
+
+      header, nav, main, #status-bar {
+        display: none !important;
+      }
+
+      #print-sheet {
+        display: block !important;
+        padding: 20mm;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #000000;
+        line-height: 1.6;
+      }
+
+      #print-sheet h2 {
+        border-bottom: 2px solid #000000;
+        padding-bottom: 8px;
+        margin-bottom: 16px;
+        text-transform: uppercase;
+        font-size: 1.15rem;
+      }
+
+      #print-sheet .meta {
+        margin-bottom: 20px;
+        font-size: 0.95rem;
+      }
+
+      #print-sheet .body-content {
+        white-space: pre-wrap;
+        word-break: break-word;
+        border-top: 1px solid #999999;
+        padding-top: 16px;
+        font-size: 1rem;
+      }
+
+      #print-sheet table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 14px;
+        font-size: 0.92rem;
+      }
+
+      #print-sheet th, #print-sheet td {
+        border: 1px solid #333333;
+        padding: 8px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      #print-sheet th {
+        background: #eeeeee;
+        text-transform: uppercase;
+      }
+
+      #print-sheet .print-footer {
+        margin-top: 30px;
+        font-size: 0.8rem;
+        color: #555555;
+        border-top: 1px solid #cccccc;
+        padding-top: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>SENTINEL OFFLINE</h1>
+    <span class="badge" id="badge-offline">100% OFFLINE • ZERO CLOUD</span>
+  </div>
+  <div class="top-controls">
+    <select id="ui-lang" aria-label="Interface Language" onchange="setUILang(this.value)">
+      <option value="fr" selected>FR - Français</option>
+      <option value="it">IT - Italiano</option>
+      <option value="es">ES - Español</option>
+      <option value="en">EN - English</option>
+    </select>
+    <button type="button" class="btn-danger" onclick="zeroTraces()" id="btn-zero">ZÉRO TRACE</button>
+  </div>
+</header>
+
+<nav>
+  <button type="button" class="tab-btn active" onclick="switchTab('tab-report', this)" id="nav-report">1. Rapport / PV</button>
+  <button type="button" class="tab-btn" onclick="switchTab('tab-log', this)" id="nav-log">2. Main Courante</button>
+  <button type="button" class="tab-btn" onclick="switchTab('tab-lang', this)" id="nav-lang">3. Accueil Multilingue</button>
+</nav>
+
+<main>
+  <section id="tab-report" class="section active">
+    <div class="grid-3">
+      <div>
+        <label for="rep-agent" id="lbl-agent">Agent / Matricule</label>
+        <input type="text" id="rep-agent" placeholder="Ex. Agent 042" autocomplete="off">
+      </div>
+      <div>
+        <label for="rep-loc" id="lbl-loc">Lieu / Secteur</label>
+        <input type="text" id="rep-loc" placeholder="Ex. Secteur Centre / Paris 17" autocomplete="off">
+      </div>
+      <div>
+        <label for="rep-obj" id="lbl-obj">Objet</label>
+        <input type="text" id="rep-obj" placeholder="Ex. Rapport d'intervention" autocomplete="off">
+      </div>
+    </div>
+    <label for="rep-body" id="lbl-body">Texte du rapport</label>
+    <textarea id="rep-body" placeholder="Saisissez ou collez le texte ici..."></textarea>
+    <div class="actions">
+      <button type="button" onclick="insertTimestamp()" id="btn-ts">+ Date / Heure</button>
+      <button type="button" onclick="cleanText()" id="btn-clean">Nettoyer</button>
+      <button type="button" onclick="copyReport()" id="btn-copy">Copier</button>
+      <button type="button" onclick="exportReport()" id="btn-export-rep">Export .TXT</button>
+      <button type="button" onclick="printReport()" id="btn-print">Imprimer / PDF</button>
+    </div>
+  </section>
+
+  <section id="tab-log" class="section">
+    <div class="grid-log">
+      <div>
+        <label for="log-cat" id="lbl-cat">Catégorie</label>
+        <select id="log-cat" class="full-w">
+          <option value="INFO">INFO</option>
+          <option value="CONTRÔLE">CONTRÔLE</option>
+          <option value="ASSISTANCE">ASSISTANCE</option>
+          <option value="ALERTE">ALERTE</option>
+        </select>
+      </div>
+      <div>
+        <label for="log-input" id="lbl-note">Note rapide</label>
+        <input type="text" id="log-input" placeholder="Saisissez un événement et validez..." autocomplete="off" onkeydown="if(event.key==='Enter') addLog()">
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" onclick="addLog()" id="btn-add-log">Ajouter</button>
+      <button type="button" onclick="exportLog()" id="btn-export-log">Export .TXT</button>
+      <button type="button" onclick="printLog()" id="btn-print-log">Imprimer / PDF</button>
+    </div>
+    <div class="log-list" id="log-list"></div>
+  </section>
+
+  <section id="tab-lang" class="section">
+    <div class="lang-bar">
+      <label for="citizen-lang" style="margin:0;" id="lbl-citizen-lang">Langue du citoyen :</label>
+      <select id="citizen-lang" onchange="renderPhrases()">
+        <option value="fr">Français</option>
+        <option value="en" selected>English</option>
+        <option value="es">Español</option>
+        <option value="it">Italiano</option>
+      </select>
+    </div>
+    <div id="phrases-container"></div>
+  </section>
+</main>
+
+<div id="status-bar">
+  <span id="status-msg">Système prêt. 100% local — aucune donnée envoyée en ligne.</span>
+  <span class="signature">Emanuele Zavagnin &amp; Gemini</span>
+  <span id="clock"></span>
+</div>
+
+<div id="print-sheet"></div>
+
+<script>
+  let logs = [];
+  let currentLang = 'fr';
+  let cachedVoices = [];
+
+  const voiceLocale = { fr: 'fr-FR', it: 'it-IT', es: 'es-ES', en: 'en-US' };
+
+  const i18n = {
+    fr: {
+      zero: "ZÉRO TRACE",
+      navRep: "1. Rapport / PV", navLog: "2. Main Courante", navLang: "3. Accueil Multilingue",
+      agent: "Agent / Matricule", phAgent: "Ex. Agent 042",
+      loc: "Lieu / Secteur", phLoc: "Ex. Secteur Centre / Paris 17",
+      obj: "Objet", phObj: "Ex. Rapport d'intervention",
+      body: "Texte du rapport", phBody: "Saisissez ou collez le texte ici...",
+      ts: "+ Date / Heure", clean: "Nettoyer", copy: "Copier", expRep: "Export .TXT", print: "Imprimer / PDF",
+      cat: "Catégorie", cats: ["INFO", "CONTRÔLE", "ASSISTANCE", "ALERTE"],
+      note: "Note rapide", phNote: "Saisissez un événement et validez...",
+      addLog: "Ajouter", expLog: "Export .TXT", printLog: "Imprimer / PDF",
+      citLang: "Langue du citoyen :",
+      btnCopyPhrase: "COPIER", btnSpeak: "🔊 LIRE", btnAddRep: "+ RAPPORT",
+      ready: "Système prêt. 100% local — aucune donnée envoyée en ligne.",
+      wiped: "SESSION EFFACÉE : toutes les données locales ont été supprimées.",
+      copied: "Copié dans le presse-papiers.",
+      addedToRep: "Phrase ajoutée au rapport.",
+      cleaned: "Mise en forme et espaces nettoyés.",
+      noVoice: "Synthèse vocale non disponible sur cet appareil.",
+      printTitle: "RAPPORT OPÉRATIONNEL — SENTINEL OFFLINE",
+      printLogTitle: "MAIN COURANTE DE SERVICE — SENTINEL OFFLINE",
+      colTime: "Heure", colCat: "Catégorie", colEvent: "Événement",
+      printFooter: "Document généré localement (100% Offline — Zéro Cloud) • Emanuele Zavagnin & Gemini."
+    },
+    it: {
+      zero: "ZERO TRACCE",
+      navRep: "1. Rapporto / Verbale", navLog: "2. Registro Turno", navLang: "3. Accoglienza",
+      agent: "Operatore / Matricola", phAgent: "Es. Agente 042",
+      loc: "Luogo / Settore", phLoc: "Es. Settore Centro / Parigi 17",
+      obj: "Oggetto", phObj: "Es. Rapporto di intervento",
+      body: "Testo del rapporto", phBody: "Scrivi o incolla qui il testo...",
+      ts: "+ Data / Ora", clean: "Pulisci", copy: "Copia", expRep: "Esporta .TXT", print: "Stampa / PDF",
+      cat: "Categoria", cats: ["INFO", "CONTROLLO", "ASSISTENZA", "ALLERTA"],
+      note: "Annotazione rapida", phNote: "Inserisci evento e conferma...",
+      addLog: "Aggiungi", expLog: "Esporta .TXT", printLog: "Stampa / PDF",
+      citLang: "Lingua del cittadino:",
+      btnCopyPhrase: "COPIA", btnSpeak: "🔊 LEGGI", btnAddRep: "+ RAPPORTO",
+      ready: "Sistema pronto. 100% locale — nessun dato inviato in rete.",
+      wiped: "SESSIONE AZZERATA: tutti i dati locali sono stati cancellati.",
+      copied: "Copiato negli appunti.",
+      addedToRep: "Frase aggiunta al rapporto.",
+      cleaned: "Formattazione e spazi ripuliti.",
+      noVoice: "Sintesi vocale non disponibile su questo dispositivo.",
+      printTitle: "RAPPORTO OPERATIVO — SENTINEL OFFLINE",
+      printLogTitle: "REGISTRO CRONOLOGICO DI TURNO — SENTINEL OFFLINE",
+      colTime: "Ora", colCat: "Categoria", colEvent: "Evento",
+      printFooter: "Documento generato localmente (100% Offline — Zero Cloud) • Emanuele Zavagnin & Gemini."
+    },
+    es: {
+      zero: "CERO RASTRO",
+      navRep: "1. Informe / Acta", navLog: "2. Registro Turno", navLang: "3. Atención",
+      agent: "Agente / Placa", phAgent: "Ej. Agente 042",
+      loc: "Lugar / Sector", phLoc: "Ej. Sector Centro / París 17",
+      obj: "Asunto", phObj: "Ej. Informe de intervención",
+      body: "Texto del informe", phBody: "Escriba o pegue el texto aquí...",
+      ts: "+ Fecha / Hora", clean: "Limpiar", copy: "Copiar", expRep: "Exportar .TXT", print: "Imprimir / PDF",
+      cat: "Categoría", cats: ["INFO", "CONTROL", "ASISTENCIA", "ALERTA"],
+      note: "Nota rápida", phNote: "Introduzca evento y confirme...",
+      addLog: "Añadir", expLog: "Exportar .TXT", printLog: "Imprimir / PDF",
+      citLang: "Idioma del ciudadano:",
+      btnCopyPhrase: "COPIAR", btnSpeak: "🔊 LEER", btnAddRep: "+ INFORME",
+      ready: "Sistema listo. 100% local — ningún dato enviado a la red.",
+      wiped: "SESIÓN BORRADA: todos los datos locales han sido eliminados.",
+      copied: "Copiado al portapapeles.",
+      addedToRep: "Frase añadida al informe.",
+      cleaned: "Formato y espacios limpiados.",
+      noVoice: "Síntesis de voz no disponible en este dispositivo.",
+      printTitle: "INFORME OPERATIVO — SENTINEL OFFLINE",
+      printLogTitle: "REGISTRO DE TURNO — SENTINEL OFFLINE",
+      colTime: "Hora", colCat: "Categoría", colEvent: "Evento",
+      printFooter: "Documento generado localmente (100% Offline — Cero Cloud) • Emanuele Zavagnin & Gemini."
+    },
+    en: {
+      zero: "ZERO TRACES",
+      navRep: "1. Report / PV", navLog: "2. Shift Log", navLang: "3. Reception",
+      agent: "Officer / Badge ID", phAgent: "e.g. Officer 042",
+      loc: "Location / Sector", phLoc: "e.g. Central Sector / Paris 17",
+      obj: "Subject", phObj: "e.g. Incident Report",
+      body: "Report text", phBody: "Type or paste text here...",
+      ts: "+ Date / Time", clean: "Clean", copy: "Copy", expRep: "Export .TXT", print: "Print / PDF",
+      cat: "Category", cats: ["INFO", "CHECK", "ASSISTANCE", "ALERT"],
+      note: "Quick entry", phNote: "Enter event and confirm...",
+      addLog: "Add", expLog: "Export .TXT", printLog: "Print / PDF",
+      citLang: "Citizen's language:",
+      btnCopyPhrase: "COPY", btnSpeak: "🔊 SPEAK", btnAddRep: "+ REPORT",
+      ready: "System ready. 100% local — zero network transmission.",
+      wiped: "SESSION WIPED: all local data cleared.",
+      copied: "Copied to clipboard.",
+      addedToRep: "Phrase added to report.",
+      cleaned: "Formatting and extra spaces cleaned.",
+      noVoice: "Speech synthesis not available on this device.",
+      printTitle: "OPERATIONAL REPORT — SENTINEL OFFLINE",
+      printLogTitle: "SHIFT LOG — SENTINEL OFFLINE",
+      colTime: "Time", colCat: "Category", colEvent: "Event",
+      printFooter: "Locally generated document (100% Offline — Zero Cloud) • Emanuele Zavagnin & Gemini."
+    }
+  };
+
+  const phrases = [
+    {
+      it: "Buongiorno, può mostrarmi un documento d'identità?",
+      fr: "Bonjour, pouvez-vous me présenter une pièce d'identité ?",
+      en: "Hello, could you please show me an ID document?",
+      es: "Buenos días, ¿puede mostrarme un documento de identidad?"
+    },
+    {
+      it: "Resti calmo, siamo qui per aiutarla.",
+      fr: "Restez calme, nous sommes là pour vous aider.",
+      en: "Please stay calm, we are here to help you.",
+      es: "Mantenga la calma, estamos aquí para ayudarle."
+    },
+    {
+      it: "Ha bisogno di assistenza medica immediata?",
+      fr: "Avez-vous besoin d'une assistance médicale immédiate ?",
+      en: "Do you need immediate medical assistance?",
+      es: "¿Necesita asistencia médica inmediata?"
+    },
+    {
+      it: "Per favore, attenda qui un momento.",
+      fr: "Veuillez patienter ici un instant, s'il vous plaît.",
+      en: "Please wait here for a moment.",
+      es: "Por favor, espere aquí un momento."
+    },
+    {
+      it: "Può spiegarmi cosa è successo e a che ora?",
+      fr: "Pouvez-vous m'expliquer ce qui s'est passé et à quelle heure ?",
+      en: "Can you explain what happened and at what time?",
+      es: "¿Puede explicarme qué ocurrió y a qué hora?"
+    },
+    {
+      it: "La prego di seguire questa direzione in sicurezza.",
+      fr: "Veuillez suivre cette direction en toute sécurité.",
+      en: "Please follow this direction safely.",
+      es: "Por favor, siga esta dirección con seguridad."
+    }
+  ];
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function loadVoices() {
+    if ('speechSynthesis' in window) {
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+    }
+  }
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  function setStatus(msg) {
+    document.getElementById('status-msg').textContent = msg;
+  }
+
+  function safeCopy(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => {
+        setStatus(i18n[currentLang].copied);
+      }).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      ta.setSelectionRange(0, text.length);
+      document.execCommand('copy');
+      setStatus(i18n[currentLang].copied);
+    } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function setUILang(lang) {
+    currentLang = lang;
+    const t = i18n[lang];
+    document.documentElement.lang = lang;
+    document.getElementById('btn-zero').textContent = t.zero;
+    document.getElementById('nav-report').textContent = t.navRep;
+    document.getElementById('nav-log').textContent = t.navLog;
+    document.getElementById('nav-lang').textContent = t.navLang;
+
+    document.getElementById('lbl-agent').textContent = t.agent;
+    document.getElementById('rep-agent').placeholder = t.phAgent;
+    document.getElementById('lbl-loc').textContent = t.loc;
+    document.getElementById('rep-loc').placeholder = t.phLoc;
+    document.getElementById('lbl-obj').textContent = t.obj;
+    document.getElementById('rep-obj').placeholder = t.phObj;
+    document.getElementById('lbl-body').textContent = t.body;
+    document.getElementById('rep-body').placeholder = t.phBody;
+
+    document.getElementById('btn-ts').textContent = t.ts;
+    document.getElementById('btn-clean').textContent = t.clean;
+    document.getElementById('btn-copy').textContent = t.copy;
+    document.getElementById('btn-export-rep').textContent = t.expRep;
+    document.getElementById('btn-print').textContent = t.print;
+
+    document.getElementById('lbl-cat').textContent = t.cat;
+    const catSelect = document.getElementById('log-cat');
+    catSelect.innerHTML = t.cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+    document.getElementById('lbl-note').textContent = t.note;
+    document.getElementById('log-input').placeholder = t.phNote;
+    document.getElementById('btn-add-log').textContent = t.addLog;
+    document.getElementById('btn-export-log').textContent = t.expLog;
+    document.getElementById('btn-print-log').textContent = t.printLog;
+    document.getElementById('lbl-citizen-lang').textContent = t.citLang;
+
+    setStatus(t.ready);
+    renderPhrases();
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function insertTimestamp() {
+    const now = new Date().toLocaleString();
+    const area = document.getElementById('rep-body');
+    area.value += (area.value ? '\n' : '') + `[${now}] `;
+    area.focus();
+  }
+
+  function cleanText() {
+    const area = document.getElementById('rep-body');
+    area.value = area.value
+      .replace(/\*\*/g, '')
+      .replace(/##+/g, '')
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    setStatus(i18n[currentLang].cleaned);
+  }
+
+  function buildReportText() {
+    const t = i18n[currentLang];
+    const a = document.getElementById('rep-agent').value.trim();
+    const l = document.getElementById('rep-loc').value.trim();
+    const o = document.getElementById('rep-obj').value.trim();
+    const b = document.getElementById('rep-body').value.trim();
+    return `${t.printTitle}\nDATE: ${new Date().toLocaleString()}\n${t.agent.toUpperCase()}: ${a}\n${t.loc.toUpperCase()}: ${l}\n${t.obj.toUpperCase()}: ${o}\n----------------------------------------\n${b}\n\n${t.printFooter}`;
+  }
+
+  function copyReport() {
+    safeCopy(buildReportText());
+  }
+
+  function downloadTxt(filename, content) {
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function exportReport() {
+    downloadTxt(`Sentinel_Rapport_${Date.now()}.txt`, buildReportText());
+  }
+
+  function printReport() {
+    const t = i18n[currentLang];
+    const a = escapeHtml(document.getElementById('rep-agent').value.trim() || '-');
+    const l = escapeHtml(document.getElementById('rep-loc').value.trim() || '-');
+    const o = escapeHtml(document.getElementById('rep-obj').value.trim() || '-');
+    const b = escapeHtml(document.getElementById('rep-body').value.trim() || '');
+
+    document.getElementById('print-sheet').innerHTML = `
+      <h2>${escapeHtml(t.printTitle)}</h2>
+      <div class="meta">
+        <div><strong>DATE:</strong> ${escapeHtml(new Date().toLocaleString())}</div>
+        <div><strong>${escapeHtml(t.agent)}:</strong> ${a}</div>
+        <div><strong>${escapeHtml(t.loc)}:</strong> ${l}</div>
+        <div><strong>${escapeHtml(t.obj)}:</strong> ${o}</div>
+      </div>
+      <div class="body-content">${b}</div>
+      <div class="print-footer">${escapeHtml(t.printFooter)}</div>
+    `;
+    window.print();
+  }
+
+  function addLog() {
+    const input = document.getElementById('log-input');
+    const text = input.value.trim();
+    if (!text) return;
+    const cat = document.getElementById('log-cat').value;
+    const time = new Date().toLocaleTimeString();
+    logs.unshift({ time, cat, text });
+    input.value = '';
+    renderLogs();
+  }
+
+  function renderLogs() {
+    const list = document.getElementById('log-list');
+    list.innerHTML = logs.map(item =>
+      `<div class="log-item"><span class="log-time">[${escapeHtml(item.time)}]</span><span class="log-tag">${escapeHtml(item.cat)}</span><span>${escapeHtml(item.text)}</span></div>`
+    ).join('');
+  }
+
+  function exportLog() {
+    if (!logs.length) return;
+    const t = i18n[currentLang];
+    const content = logs.slice().reverse().map(i => `[${i.time}] [${i.cat}] ${i.text}`).join('\n') + `\n\n${t.printFooter}`;
+    downloadTxt(`Sentinel_MainCourante_${Date.now()}.txt`, content);
+  }
+
+  function printLog() {
+    if (!logs.length) return;
+    const t = i18n[currentLang];
+    const a = escapeHtml(document.getElementById('rep-agent').value.trim() || '-');
+    const l = escapeHtml(document.getElementById('rep-loc').value.trim() || '-');
+    const rows = logs.slice().reverse().map(i =>
+      `<tr><td>${escapeHtml(i.time)}</td><td><strong>${escapeHtml(i.cat)}</strong></td><td>${escapeHtml(i.text)}</td></tr>`
+    ).join('');
+
+    document.getElementById('print-sheet').innerHTML = `
+      <h2>${escapeHtml(t.printLogTitle)}</h2>
+      <div class="meta">
+        <div><strong>DATE:</strong> ${escapeHtml(new Date().toLocaleString())}</div>
+        <div><strong>${escapeHtml(t.agent)}:</strong> ${a}</div>
+        <div><strong>${escapeHtml(t.loc)}:</strong> ${l}</div>
+      </div>
+      <table>
+        <thead><tr><th>${escapeHtml(t.colTime)}</th><th>${escapeHtml(t.colCat)}</th><th>${escapeHtml(t.colEvent)}</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="print-footer">${escapeHtml(t.printFooter)}</div>
+    `;
+    window.print();
+  }
+
+  function speakText(text, langCode) {
+    if (!('speechSynthesis' in window)) {
+      setStatus(i18n[currentLang].noVoice);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    const targetLocale = voiceLocale[langCode] || 'fr-FR';
+    utter.lang = targetLocale;
+    if (!cachedVoices.length) loadVoices();
+    const matched = cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith(langCode));
+    if (matched) utter.voice = matched;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function copyPhrase(text) {
+    safeCopy(text);
+  }
+
+  function addPhraseToReport(text) {
+    const area = document.getElementById('rep-body');
+    area.value += (area.value ? '\n' : '') + text;
+    setStatus(i18n[currentLang].addedToRep);
+  }
+
+  function renderPhrases() {
+    const target = document.getElementById('citizen-lang').value;
+    const t = i18n[currentLang];
+    const container = document.getElementById('phrases-container');
+    container.innerHTML = phrases.map((p, idx) => `
+      <div class="phrase-card">
+        <div class="phrase-text">
+          <div class="phrase-main">${escapeHtml(p[target])}</div>
+          <div class="phrase-sub">${escapeHtml(p[currentLang])}</div>
+        </div>
+        <div class="phrase-actions">
+          <button type="button" onclick="speakText(phrases[${idx}]['${target}'], '${target}')">${escapeHtml(t.btnSpeak)}</button>
+          <button type="button" onclick="copyPhrase(phrases[${idx}]['${target}'])">${escapeHtml(t.btnCopyPhrase)}</button>
+          <button type="button" onclick="addPhraseToReport(phrases[${idx}]['${target}'])">${escapeHtml(t.btnAddRep)}</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function zeroTraces() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    document.getElementById('rep-agent').value = '';
+    document.getElementById('rep-loc').value = '';
+    document.getElementById('rep-obj').value = '';
+    document.getElementById('rep-body').value = '';
+    document.getElementById('log-input').value = '';
+    logs = [];
+    renderLogs();
+    setStatus(i18n[currentLang].wiped);
+  }
+
+  function updateClock() {
+    document.getElementById('clock').textContent = new Date().toLocaleString();
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  setUILang('fr');
+</script>
+</body>
+</html>
